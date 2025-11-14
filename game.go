@@ -128,7 +128,7 @@ func (g *game) HandleInput(key string) {
 		return
 	}
 
-	if newPos%g.width == g.tideCol {
+	if newPos%g.width <= g.tideCol {
 		g.mainCharacter.hp = -1
 	}
 

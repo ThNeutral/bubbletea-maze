@@ -2,9 +2,15 @@ package main
 
 import (
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 )
 
+var style = lipgloss.NewStyle().
+	Border(lipgloss.ASCIIBorder()).
+	BorderForeground(lipgloss.Color("240"))
+
 type model struct {
+	size Size
 }
 
 func initialModel() model {
@@ -22,11 +28,21 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+c":
 			return m, tea.Quit
 		}
+	case tea.WindowSizeMsg:
+		m.size.Height = msg.Height
+		m.size.Width = msg.Width
+		return m, nil
 	}
 
 	return m, nil
 }
 
 func (m model) View() string {
-	return ""
+	h, v := style.GetFrameSize()
+
+	screenStyle := style.
+		Width(m.size.Width - h).
+		Height(m.size.Height - v)
+
+	return screenStyle.Render("test")
 }

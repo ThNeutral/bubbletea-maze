@@ -85,6 +85,21 @@ func initialModel() model {
 			xItem: false,
 			kItem: false,
 		},
+
+		enemies: map[int]*character{
+			5*width + 20: {
+				char: '1',
+
+				maxHP: 6,
+				hp:    6,
+			},
+			12*width + 60: {
+				char: '2',
+
+				maxHP: 6,
+				hp:    6,
+			},
+		},
 	}
 
 	return model{
@@ -103,7 +118,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+c":
 			return m, tea.Quit
 		case "w", "s", "d", "a":
-			if m.game.isWin {
+			if m.game.isWin || m.game.isLose() {
 				return m, nil
 			}
 			m.game.HandleInput(ch)
@@ -128,7 +143,7 @@ func (m model) View() string {
 		Width(mainWidth - h).
 		Height(m.size.Height - v)
 
-	if m.game.isWin {
+	if m.game.isWin || m.game.isLose() {
 		mainScreenStyle = mainScreenStyle.Foreground(lipgloss.Color("#999"))
 	}
 
@@ -142,12 +157,16 @@ func (m model) View() string {
 	mainView := mainScreenStyle.Render(mapContent)
 
 	var secondaryView string
-	if !m.game.isWin {
-		secondaryView = secondaryScreenStyle.Render(menuContent)
-	} else {
+	if m.game.isWin {
 		secondaryView = secondaryScreenStyle.
 			Foreground(lipgloss.Color("#00FF00")).
 			Render("WIN!!!!")
+	} else if m.game.isLose() {
+		secondaryView = secondaryScreenStyle.
+			Foreground(lipgloss.Color("#FF0000")).
+			Render("LOSE!!!!")
+	} else {
+		secondaryView = secondaryScreenStyle.Render(menuContent)
 	}
 
 	return lipgloss.JoinHorizontal(lipgloss.Top, mainView, secondaryView)

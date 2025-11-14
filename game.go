@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
@@ -22,6 +23,10 @@ type game struct {
 	locks map[int]*item
 
 	isWin bool
+}
+
+func (g *game) isLose() bool {
+	return g.mainCharacter.hp <= 0
 }
 
 func (g *game) height() int {
@@ -104,6 +109,11 @@ func (g *game) HandleInput(key string) {
 		g.cells[newPos] = true
 	}
 
+	if enemy, ok := g.enemies[newPos]; ok {
+		g.mainCharacter.hp -= enemy.hp
+		delete(g.enemies, newPos)
+	}
+
 	if !g.validateNewPosition(g.mainCharacterPosition, newPos) {
 		return
 	}
@@ -119,7 +129,9 @@ func (g *game) RenderMap() string {
 	sb := strings.Builder{}
 
 	for i, cell := range g.cells {
-		if lock, ok := g.locks[i]; ok {
+		if enemy, ok := g.enemies[i]; ok {
+			sb.WriteRune(enemy.char)
+		} else if lock, ok := g.locks[i]; ok {
 			sb.WriteRune(lock.char)
 		} else if i == g.exitPos {
 			sb.WriteRune('E')
@@ -159,7 +171,7 @@ func (g *game) RenderSideBar() string {
 	missingHP := g.mainCharacter.maxHP - g.mainCharacter.hp
 	sb.WriteRune(g.mainCharacter.char)
 	sb.WriteRune(' ')
-	sb.WriteString(strings.Repeat(full, g.mainCharacter.hp))
+	sb.WriteString(strings.Repeat(full, int(math.Max(float64(g.mainCharacter.hp), 0))))
 	sb.WriteString(strings.Repeat(hollow, missingHP))
 	sb.WriteString("\n\n")
 
@@ -197,6 +209,8 @@ func (g *game) RenderSideBar() string {
 				Render(string(item.char)),
 		)
 	}
+
+	sb.WriteString("\n\nControls\n\tMovement: WASD\n\tExit: Ctrl+C\n\tAttack by touching enemy")
 
 	return sb.String()
 }

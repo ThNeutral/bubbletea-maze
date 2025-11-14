@@ -20,6 +20,8 @@ type game struct {
 	pickedUpItems map[*item]bool
 
 	locks map[int]*item
+
+	isWin bool
 }
 
 func (g *game) height() int {
@@ -97,6 +99,11 @@ func (g *game) HandleInput(key string) {
 		}
 	}
 
+	if g.exitPos == newPos {
+		g.isWin = true
+		g.cells[newPos] = true
+	}
+
 	if !g.validateNewPosition(g.mainCharacterPosition, newPos) {
 		return
 	}
@@ -124,7 +131,11 @@ func (g *game) RenderMap() string {
 			sb.WriteString("#")
 		} else {
 			if item, ok := g.items[i]; ok {
-				sb.WriteRune(item.char)
+				if picked, ok := g.pickedUpItems[item]; !picked && ok {
+					sb.WriteRune(item.char)
+				} else {
+					sb.WriteString(" ")
+				}
 			} else {
 				sb.WriteString(" ")
 			}

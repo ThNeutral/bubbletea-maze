@@ -103,6 +103,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+c":
 			return m, tea.Quit
 		case "w", "s", "d", "a":
+			if m.game.isWin {
+				return m, nil
+			}
 			m.game.HandleInput(ch)
 			return m, nil
 		}
@@ -125,6 +128,10 @@ func (m model) View() string {
 		Width(mainWidth - h).
 		Height(m.size.Height - v)
 
+	if m.game.isWin {
+		mainScreenStyle = mainScreenStyle.Foreground(lipgloss.Color("#999"))
+	}
+
 	secondaryScreenStyle := borderStyle.
 		Width(secondaryWidth - h).
 		Height(m.size.Height - v)
@@ -133,7 +140,15 @@ func (m model) View() string {
 	menuContent := m.game.RenderSideBar()
 
 	mainView := mainScreenStyle.Render(mapContent)
-	secondaryView := secondaryScreenStyle.Render(menuContent)
+
+	var secondaryView string
+	if !m.game.isWin {
+		secondaryView = secondaryScreenStyle.Render(menuContent)
+	} else {
+		secondaryView = secondaryScreenStyle.
+			Foreground(lipgloss.Color("#00FF00")).
+			Render("WIN!!!!")
+	}
 
 	return lipgloss.JoinHorizontal(lipgloss.Top, mainView, secondaryView)
 }

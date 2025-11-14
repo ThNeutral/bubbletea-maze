@@ -23,6 +23,10 @@ type game struct {
 	locks map[int]*item
 
 	isWin bool
+
+	tideCol     int
+	tideDelay   int
+	tideCounter int
 }
 
 func (g *game) isLose() bool {
@@ -97,6 +101,12 @@ func (g *game) HandleInput(key string) {
 		panic(key)
 	}
 
+	g.tideCounter += 1
+	if g.tideCounter > g.tideDelay {
+		g.tideCounter = 0
+		g.tideCol += 1
+	}
+
 	if lock, ok := g.locks[newPos]; ok {
 		if picked, ok := g.pickedUpItems[lock]; picked && ok {
 			g.cells[newPos] = true
@@ -118,6 +128,10 @@ func (g *game) HandleInput(key string) {
 		return
 	}
 
+	if newPos%g.width == g.tideCol {
+		g.mainCharacter.hp = -1
+	}
+
 	g.mainCharacterPosition = newPos
 
 	if item, ok := g.items[g.mainCharacterPosition]; ok {
@@ -129,7 +143,10 @@ func (g *game) RenderMap() string {
 	sb := strings.Builder{}
 
 	for i, cell := range g.cells {
-		if enemy, ok := g.enemies[i]; ok {
+		col := i % g.width
+		if col == g.tideCol {
+			sb.WriteRune('|')
+		} else if enemy, ok := g.enemies[i]; ok {
 			sb.WriteRune(enemy.char)
 		} else if lock, ok := g.locks[i]; ok {
 			sb.WriteRune(lock.char)

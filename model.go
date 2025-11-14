@@ -32,7 +32,7 @@ func initialModel() model {
 	exitRow := 12
 	exitPos := (exitRow+1)*width - 1
 
-	rowsToOpen := []int{5, 12, 18}
+	rowsToOpen := []int{5, 12, 17}
 	for _, row := range rowsToOpen {
 		for col := range width {
 			if col == width-1 && row != exitRow {
@@ -48,14 +48,21 @@ func initialModel() model {
 	cells[exitPos-2] = false
 	cells[exitPos-3] = false
 
+	cells[19*width+64] = true
+	cells[19*width+65] = true
+	cells[19*width+66] = true
+	cells[19*width+67] = true
+	cells[19*width+68] = true
+	cells[19*width+69] = true
+
 	char := &character{
-		hp:    10,
-		maxHP: 15,
+		hp:    14,
+		maxHP: 18,
 
 		char: 'M',
 	}
 
-	oItem := &item{char: 'O'}
+	oItem := &item{char: 'F'}
 	xItem := &item{char: 'X'}
 	kItem := &item{char: 'K'}
 
@@ -63,15 +70,15 @@ func initialModel() model {
 		cells: cells,
 		width: width,
 
-		mainCharacterPosition: 5 * width,
+		mainCharacterPosition: 5*width + 1,
 		mainCharacter:         char,
 
 		exitPos: exitPos,
 
 		items: map[int]*item{
-			13:                    oItem,
-			52:                    xItem,
-			64 + (height-1)*width: kItem,
+			13:            oItem,
+			12*width + 41: xItem,
+			19*width + 69: kItem,
 		},
 
 		locks: map[int]*item{
@@ -90,16 +97,42 @@ func initialModel() model {
 			5*width + 20: {
 				char: '1',
 
-				maxHP: 6,
-				hp:    6,
+				maxHP: 4,
+				hp:    4,
 			},
-			12*width + 60: {
+			12*width + 64: {
 				char: '2',
 
-				maxHP: 6,
-				hp:    6,
+				maxHP: 4,
+				hp:    4,
+			},
+			13*width + 64: {
+				char: '3',
+
+				maxHP: 4,
+				hp:    4,
+			},
+			17*width + 54: {
+				char: '4',
+
+				maxHP: 4,
+				hp:    4,
+			},
+			6*width + 13: {
+				char: '5',
+
+				maxHP: 4,
+				hp:    4,
+			},
+			12*width + 28: {
+				char: '6',
+
+				maxHP: 4,
+				hp:    4,
 			},
 		},
+
+		tideDelay: 1,
 	}
 
 	return model{

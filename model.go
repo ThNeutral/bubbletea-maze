@@ -50,6 +50,14 @@ func initialModel() model {
 
 		mainCharacterPosition: 5 * width,
 		mainCharacter:         char,
+
+		items: map[int]*item{
+			13: {char: 'O'},
+			52: {char: 'X'},
+		},
+		pickedUpItems: []*item{
+			{char: 'K'},
+		},
 	}
 
 	return model{

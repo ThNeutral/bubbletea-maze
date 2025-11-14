@@ -2,6 +2,8 @@ package main
 
 import (
 	"strings"
+
+	"github.com/charmbracelet/lipgloss"
 )
 
 type game struct {
@@ -11,6 +13,9 @@ type game struct {
 	enemies map[int]*character
 	cells   []bool
 	width   int
+
+	items         map[int]*item
+	pickedUpItems []*item
 }
 
 func (g *game) height() int {
@@ -67,29 +72,29 @@ func (g *game) validateNewPosition(oldPos, newPos int) bool {
 }
 
 func (g *game) HandleInput(key string) {
+	var newPos int
 	switch key {
 	case "w":
-		newPos := g.mainCharacterPosition - g.width
-		if g.validateNewPosition(g.mainCharacterPosition, newPos) {
-			g.mainCharacterPosition = newPos
-		}
+		newPos = g.mainCharacterPosition - g.width
 	case "s":
-		newPos := g.mainCharacterPosition + g.width
-		if g.validateNewPosition(g.mainCharacterPosition, newPos) {
-			g.mainCharacterPosition = newPos
-		}
+		newPos = g.mainCharacterPosition + g.width
 	case "d":
-		newPos := g.mainCharacterPosition + 1
-		if g.validateNewPosition(g.mainCharacterPosition, newPos) {
-			g.mainCharacterPosition = newPos
-		}
+		newPos = g.mainCharacterPosition + 1
 	case "a":
-		newPos := g.mainCharacterPosition - 1
-		if g.validateNewPosition(g.mainCharacterPosition, newPos) {
-			g.mainCharacterPosition = newPos
-		}
+		newPos = g.mainCharacterPosition - 1
 	default:
 		panic(key)
+	}
+
+	if !g.validateNewPosition(g.mainCharacterPosition, newPos) {
+		return
+	}
+
+	g.mainCharacterPosition = newPos
+
+	if item, ok := g.items[g.mainCharacterPosition]; ok {
+		delete(g.items, g.mainCharacterPosition)
+		g.pickedUpItems = append(g.pickedUpItems, item)
 	}
 }
 
@@ -104,7 +109,11 @@ func (g *game) RenderMap() string {
 		} else if !cell {
 			sb.WriteString("#")
 		} else {
-			sb.WriteString(" ")
+			if item, ok := g.items[i]; ok {
+				sb.WriteRune(item.char)
+			} else {
+				sb.WriteString(" ")
+			}
 		}
 
 		if (i+1)%g.width == 0 && (i+1) < len(g.cells) {
@@ -138,6 +147,24 @@ func (g *game) RenderSideBar() string {
 		sb.WriteString(strings.Repeat(full, char.hp))
 		sb.WriteString(strings.Repeat(hollow, missingHP))
 		sb.WriteRune('\n')
+	}
+	sb.WriteRune('\n')
+
+	sb.WriteString("Items\n")
+	sb.WriteString("\tCollected:")
+	for _, item := range g.pickedUpItems {
+		sb.WriteRune(' ')
+		sb.WriteRune(item.char)
+	}
+	sb.WriteString("\n\tNot Collected:")
+	for _, item := range g.items {
+		sb.WriteRune(' ')
+		sb.WriteString(
+			lipgloss.
+				NewStyle().
+				Foreground(lipgloss.Color("#999")).
+				Render(string(item.char)),
+		)
 	}
 
 	return sb.String()

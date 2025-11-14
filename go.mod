@@ -1,4 +1,4 @@
-module github.com/thneutral/go-editor
+module github.com/thneutral/bubbletea-maze
 
 go 1.25.2
 

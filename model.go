@@ -11,10 +11,29 @@ var style = lipgloss.NewStyle().
 
 type model struct {
 	size Size
+	grid *grid
 }
 
 func initialModel() model {
-	return model{}
+	width := 10
+	height := 5
+
+	cells := make([]bool, width*height)
+
+	cells[32] = true
+	cells[33] = true
+	cells[34] = true
+	cells[35] = true
+	cells[36] = true
+
+	grid := &grid{
+		cells: cells,
+		width: width,
+	}
+
+	return model{
+		grid: grid,
+	}
 }
 
 func (m model) Init() tea.Cmd {
@@ -44,5 +63,7 @@ func (m model) View() string {
 		Width(m.size.Width - h).
 		Height(m.size.Height - v)
 
-	return screenStyle.Render("test")
+	content := m.grid.Render()
+
+	return screenStyle.Render(content)
 }

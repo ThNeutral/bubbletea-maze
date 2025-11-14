@@ -5,34 +5,55 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-var style = lipgloss.NewStyle().
+var borderStyle = lipgloss.NewStyle().
 	Border(lipgloss.ASCIIBorder()).
 	BorderForeground(lipgloss.Color("240"))
 
 type model struct {
 	size Size
-	grid *grid
+	game *game
 }
 
 func initialModel() model {
-	width := 10
-	height := 5
+	const width = 70
+	const height = 20
 
 	cells := make([]bool, width*height)
 
-	cells[32] = true
-	cells[33] = true
-	cells[34] = true
-	cells[35] = true
-	cells[36] = true
+	columnsToOpen := []int{13, 52, 64}
 
-	grid := &grid{
+	for _, col := range columnsToOpen {
+		for i := range height {
+			index := i*width + col
+			cells[index] = true
+		}
+	}
+
+	rowsToOpen := []int{5, 12, 18}
+	for _, row := range rowsToOpen {
+		for col := range width {
+			index := row*width + col
+			cells[index] = true
+		}
+	}
+
+	char := &character{
+		hp:    10,
+		maxHP: 15,
+
+		char: 'M',
+	}
+
+	game := &game{
 		cells: cells,
 		width: width,
+		characters: map[int]*character{
+			5 * width: char,
+		},
 	}
 
 	return model{
-		grid: grid,
+		game: game,
 	}
 }
 
@@ -57,13 +78,24 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) View() string {
-	h, v := style.GetFrameSize()
+	h, v := borderStyle.GetFrameSize()
 
-	screenStyle := style.
-		Width(m.size.Width - h).
+	mainWidth := int(float64(m.size.Width) * 0.7)
+	secondaryWidth := m.size.Width - mainWidth
+
+	mainScreenStyle := borderStyle.
+		Width(mainWidth - h).
 		Height(m.size.Height - v)
 
-	content := m.grid.Render()
+	secondaryScreenStyle := borderStyle.
+		Width(secondaryWidth - h).
+		Height(m.size.Height - v)
 
-	return screenStyle.Render(content)
+	mapContent := m.game.RenderMap()
+	menuContent := m.game.RenderSideBar()
+
+	mainView := mainScreenStyle.Render(mapContent)
+	secondaryView := secondaryScreenStyle.Render(menuContent)
+
+	return lipgloss.JoinHorizontal(lipgloss.Top, mainView, secondaryView)
 }

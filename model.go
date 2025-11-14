@@ -29,13 +29,24 @@ func initialModel() model {
 		}
 	}
 
+	exitRow := 12
+	exitPos := (exitRow+1)*width - 1
+
 	rowsToOpen := []int{5, 12, 18}
 	for _, row := range rowsToOpen {
 		for col := range width {
+			if col == width-1 && row != exitRow {
+				continue
+			}
 			index := row*width + col
 			cells[index] = true
 		}
 	}
+
+	cells[exitPos] = false
+	cells[exitPos-1] = false
+	cells[exitPos-2] = false
+	cells[exitPos-3] = false
 
 	char := &character{
 		hp:    10,
@@ -44,6 +55,10 @@ func initialModel() model {
 		char: 'M',
 	}
 
+	oItem := &item{char: 'O'}
+	xItem := &item{char: 'X'}
+	kItem := &item{char: 'K'}
+
 	game := &game{
 		cells: cells,
 		width: width,
@@ -51,12 +66,24 @@ func initialModel() model {
 		mainCharacterPosition: 5 * width,
 		mainCharacter:         char,
 
+		exitPos: exitPos,
+
 		items: map[int]*item{
-			13: {char: 'O'},
-			52: {char: 'X'},
+			13:                    oItem,
+			52:                    xItem,
+			64 + (height-1)*width: kItem,
 		},
-		pickedUpItems: []*item{
-			{char: 'K'},
+
+		locks: map[int]*item{
+			exitPos - 1: oItem,
+			exitPos - 2: xItem,
+			exitPos - 3: kItem,
+		},
+
+		pickedUpItems: map[*item]bool{
+			oItem: false,
+			xItem: false,
+			kItem: false,
 		},
 	}
 

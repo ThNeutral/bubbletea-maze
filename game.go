@@ -14,8 +14,12 @@ type game struct {
 	cells   []bool
 	width   int
 
+	exitPos int
+
 	items         map[int]*item
-	pickedUpItems []*item
+	pickedUpItems map[*item]bool
+
+	locks map[int]*item
 }
 
 func (g *game) height() int {
@@ -86,6 +90,13 @@ func (g *game) HandleInput(key string) {
 		panic(key)
 	}
 
+	if lock, ok := g.locks[newPos]; ok {
+		if picked, ok := g.pickedUpItems[lock]; picked && ok {
+			g.cells[newPos] = true
+			delete(g.locks, newPos)
+		}
+	}
+
 	if !g.validateNewPosition(g.mainCharacterPosition, newPos) {
 		return
 	}
@@ -93,8 +104,7 @@ func (g *game) HandleInput(key string) {
 	g.mainCharacterPosition = newPos
 
 	if item, ok := g.items[g.mainCharacterPosition]; ok {
-		delete(g.items, g.mainCharacterPosition)
-		g.pickedUpItems = append(g.pickedUpItems, item)
+		g.pickedUpItems[item] = true
 	}
 }
 
@@ -102,7 +112,11 @@ func (g *game) RenderMap() string {
 	sb := strings.Builder{}
 
 	for i, cell := range g.cells {
-		if i == g.mainCharacterPosition {
+		if lock, ok := g.locks[i]; ok {
+			sb.WriteRune(lock.char)
+		} else if i == g.exitPos {
+			sb.WriteRune('E')
+		} else if i == g.mainCharacterPosition {
 			sb.WriteRune(g.mainCharacter.char)
 		} else if char, ok := g.enemies[i]; ok {
 			sb.WriteRune(char.char)
@@ -152,12 +166,18 @@ func (g *game) RenderSideBar() string {
 
 	sb.WriteString("Items\n")
 	sb.WriteString("\tCollected:")
-	for _, item := range g.pickedUpItems {
-		sb.WriteRune(' ')
-		sb.WriteRune(item.char)
+	for item, pickedUp := range g.pickedUpItems {
+		if pickedUp {
+			sb.WriteRune(' ')
+			sb.WriteRune(item.char)
+		}
 	}
 	sb.WriteString("\n\tNot Collected:")
 	for _, item := range g.items {
+		if picked, ok := g.pickedUpItems[item]; picked && ok {
+			continue
+		}
+
 		sb.WriteRune(' ')
 		sb.WriteString(
 			lipgloss.

@@ -47,9 +47,9 @@ func initialModel() model {
 	game := &game{
 		cells: cells,
 		width: width,
-		characters: map[int]*character{
-			5 * width: char,
-		},
+
+		mainCharacterPosition: 5 * width,
+		mainCharacter:         char,
 	}
 
 	return model{
@@ -67,6 +67,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch ch := msg.String(); ch {
 		case "ctrl+c":
 			return m, tea.Quit
+		case "w", "s", "d", "a":
+			m.game.HandleInput(ch)
+			return m, nil
 		}
 	case tea.WindowSizeMsg:
 		m.size.Height = msg.Height
